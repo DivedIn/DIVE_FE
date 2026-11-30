@@ -6,24 +6,7 @@ import useAuthStore from "@store/authStore";
 import VideoComments from "./VideoComments";
 import VideoFeedback from "./VideoFeedback";
 import QueryError from "@components/QueryError";
-
-/**
- * 브라우저 녹화(MediaRecorder)로 만든 WebM 파일은 영상 길이 정보가 없어서,
- * 처음엔 길이를 Infinity로 알고 재생바가 끝에 붙어 있다가 몇 초 뒤에야 제자리를 찾는다.
- * 메타데이터를 읽자마자 맨 끝으로 한 번 탐색시켜 실제 길이를 알아낸 뒤 처음으로 되돌린다.
- */
-function fixUnknownDuration(e) {
-  const video = e.currentTarget;
-  if (video.duration !== Infinity && !Number.isNaN(video.duration)) return;
-
-  const restore = () => {
-    if (video.duration === Infinity) return; // 아직 모르면 다음 이벤트를 기다린다
-    video.removeEventListener("durationchange", restore);
-    video.currentTime = 0;
-  };
-  video.addEventListener("durationchange", restore);
-  video.currentTime = Number.MAX_SAFE_INTEGER;
-}
+import VideoPlayer from "./VideoPlayer";
 
 export default function VideoDetailPage() {
   const { id } = useParams();
@@ -63,20 +46,7 @@ export default function VideoDetailPage() {
 
   return (
     <div className="mx-auto min-h-[calc(100vh-48px)] max-w-4xl p-4">
-      <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-black">
-        <video
-          src={video.videoPath}
-          controls
-          // 기본 컨트롤 메뉴의 "다운로드"를 숨긴다. (화면에서 쉽게 받지 못하게 할 뿐,
-          // 영상 주소 자체를 막지는 못한다. 주소는 1시간 뒤 만료되는 presigned URL이다.)
-          controlsList="nodownload"
-          onContextMenu={(e) => e.preventDefault()}
-          onLoadedMetadata={fixUnknownDuration}
-          preload="metadata"
-          className="h-full w-full"
-          poster={video.thumbnail}
-        />
-      </div>
+      <VideoPlayer src={video.videoPath} poster={video.thumbnail} />
       <div className="mt-4">
         <div className="flex items-center gap-2">
           <h1 className="font-bold text-xl text-gray-900">{video.question}</h1>
