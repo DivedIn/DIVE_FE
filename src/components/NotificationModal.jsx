@@ -1,7 +1,9 @@
 import { LuBell, LuMessageCircle, LuVideo, LuX } from "react-icons/lu";
+import { useNavigate } from "react-router-dom";
 import { useNotification } from "@hooks/useNotification";
 
 export default function NotificationModal() {
+  const navigate = useNavigate();
   const {
     notifications,
     markAsRead,
@@ -19,7 +21,8 @@ export default function NotificationModal() {
       notification.data &&
       notification.data.videoId
     ) {
-      window.location.href = `/videos/${notification.data.videoId}`;
+      // 전체 새로고침 없이 이동한다. (이동하면 UserNavbar가 모달을 닫는다)
+      navigate(`/videos/${notification.data.videoId}`);
     }
   };
 

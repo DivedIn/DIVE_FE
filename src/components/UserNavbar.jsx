@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { useLocation } from "react-router-dom";
 import { LuBell, LuUser } from "react-icons/lu";
 import useAuthStore from "@store/authStore";
 import UserModal from "@components/UserModal";
@@ -16,6 +17,13 @@ export default function UserNavbar() {
   const notificationButtonRef = useRef(null);
   const userModalRef = useRef(null);
   const notificationModalRef = useRef(null);
+
+  // 페이지(주소)가 바뀌면 열려 있던 모달을 닫는다.
+  const { pathname, search } = useLocation();
+  useEffect(() => {
+    setIsUserModalOpen(false);
+    setIsNotificationModalOpen(false);
+  }, [pathname, search]);
 
   const toggleUserModal = (e) => {
     e.stopPropagation();
