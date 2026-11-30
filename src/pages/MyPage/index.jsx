@@ -27,7 +27,7 @@ export default function MyPage() {
       <div className="space-y-6">
         <div className="flex flex-col items-center sm:flex-row sm:items-start sm:space-x-6">
           <img
-            src={userInfo.profileImage}
+            src={userInfo.imageUrl}
             alt="프로필 이미지"
             className="h-32 w-32 rounded-full border-2 border-gray-200 object-cover"
           />
