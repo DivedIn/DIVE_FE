@@ -42,8 +42,16 @@ export default function LandingPage() {
         >
           <div className="mt-[7vh] font-bold text-6xl text-[#1D1D1F]">
             <h1 className="mb-4 ml-8">막막한 기술 면접,</h1>
-            <h1 className="mb-4 ml-8">DIVE와 함께</h1>
-            <h1 className="mb-4 ml-8">DEEP DIVE 해요!</h1>
+            <h1 className="mb-4 ml-8">
+              <span className="text-indigo-600">DIVE</span>와 함께
+            </h1>
+            <h1 className="mb-4 ml-8">
+              {/* 깊이 들어간다는 느낌으로 indigo → blue 그라데이션 */}
+              <span className="bg-gradient-to-r from-indigo-600 to-blue-500 bg-clip-text text-transparent">
+                DEEP DIVE
+              </span>{" "}
+              해요!
+            </h1>
           </div>
         </section>
         {/* <section className="flex h-screen snap-start items-center justify-center">

@@ -161,8 +161,9 @@ export default function ResumePage() {
   };
 
   return (
-    <div className="p-4">
-      <div className="mb-6 flex items-center justify-between">
+    // 넓은 화면에서 한쪽으로 퍼지지 않도록 최대 너비를 두고 가운데 정렬한다.
+    <div className="mx-auto w-full max-w-5xl px-6 py-4">
+      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 className="font-bold text-2xl">내 이력서 관리</h2>
           <p className="mt-1 text-sm text-gray-500">
@@ -179,7 +180,7 @@ export default function ResumePage() {
         <button
           type="button"
           onClick={() => setIsModalOpen(true)}
-          className="flex items-center gap-1 rounded-lg bg-indigo-500 px-4 py-2 font-medium text-white transition-colors duration-200 hover:bg-indigo-600"
+          className="flex shrink-0 items-center gap-1 self-start rounded-lg bg-indigo-500 px-4 py-2 font-medium text-white transition-colors duration-200 hover:bg-indigo-600 sm:self-auto"
         >
           <HiPlus size={18} />
           이력서 등록
