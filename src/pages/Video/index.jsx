@@ -1,6 +1,7 @@
 import { useSearchParams } from "react-router-dom";
 import { useEffect } from "react";
 import { useGetAllVideos } from "@hooks/useVideo";
+import useInfiniteScroll from "@hooks/useInfiniteScroll";
 import useSortStore from "@store/sortStore";
 import { getCategoryStyle } from "@utils/categoryStyles";
 import Video from "@components/Video";
@@ -10,7 +11,18 @@ export default function VideoPage() {
   const [searchParams] = useSearchParams();
   const category = searchParams.get("category");
   const videoSortOrder = useSortStore((state) => state.videoSortOrder);
-  const { data: videos = [], isLoading } = useGetAllVideos(videoSortOrder);
+  const {
+    data: videos = [],
+    isLoading,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+  } = useGetAllVideos(videoSortOrder);
+  const sentinelRef = useInfiniteScroll({
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+  });
 
   useEffect(() => {
     if (videos.length > 0) {
@@ -86,6 +98,10 @@ export default function VideoPage() {
             );
           })}
         </div>
+      )}
+      <div ref={sentinelRef} className="h-1" />
+      {isFetchingNextPage && (
+        <div className="py-6 text-center text-gray-500">불러오는 중...</div>
       )}
     </div>
   );

@@ -1,17 +1,23 @@
 import api from "./axios";
 
 // 백엔드 목록 API는 커서 페이지네이션 응답 { items, nextCursor, hasNext } 를 돌려준다.
-// 화면은 배열을 기대하므로 items만 꺼낸다. (지금은 첫 페이지 20개만 표시)
-export const getAllVideos = async (sortOrder) => {
+// cursor는 직전 페이지의 nextCursor. 첫 페이지는 cursor 없이 요청한다.
+export const VIDEO_PAGE_SIZE = 20;
+
+const EMPTY_PAGE = { items: [], nextCursor: null, hasNext: false };
+
+export const getAllVideos = async ({ cursor } = {}) => {
   const response = await api.get("/video/all", {
-    params: { sort: sortOrder },
+    params: { cursor: cursor ?? undefined, size: VIDEO_PAGE_SIZE },
   });
-  return response.data?.items ?? [];
+  return response.data ?? EMPTY_PAGE;
 };
 
-export const getMyVideos = async () => {
-  const response = await api.get("/video/myVideos");
-  return response.data?.items ?? [];
+export const getMyVideos = async ({ cursor } = {}) => {
+  const response = await api.get("/video/myVideos", {
+    params: { cursor: cursor ?? undefined, size: VIDEO_PAGE_SIZE },
+  });
+  return response.data ?? EMPTY_PAGE;
 };
 
 export const getVideoById = async (videoId) => {

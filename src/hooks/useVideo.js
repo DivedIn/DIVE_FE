@@ -1,4 +1,9 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  useQuery,
+  useInfiniteQuery,
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query";
 import {
   getAllVideos,
   getMyVideos,
@@ -10,70 +15,51 @@ import {
   deleteVideo,
 } from "@apis/video";
 
+// 영상 응답이 { video: {...}, ... } 로 한 번 더 감싸져 오는 경우를 평평하게 만든다.
+const flattenVideo = (item) =>
+  item.video && typeof item.video === "object" ? { ...item.video, ...item } : item;
+
+// 커서 페이지들을 하나의 배열로 합친다.
+const toVideoList = (data) =>
+  (data?.pages ?? []).flatMap((page) => page?.items ?? []).map(flattenVideo);
+
+const infiniteVideoOptions = {
+  initialPageParam: null,
+  getNextPageParam: (lastPage) =>
+    lastPage?.hasNext ? lastPage.nextCursor : undefined,
+};
+
+// 정렬은 서버가 지원하지 않아 지금까지 불러온 영상 안에서만 적용된다.
+// 서버는 최신순(id 내림차순)으로 내려주므로 0(최신순)은 전체 기준으로도 정확하다.
+const sortVideos = (videos, sortOrder) =>
+  [...videos].sort((a, b) => {
+    switch (sortOrder) {
+      case 0:
+        return new Date(b.createdAt) - new Date(a.createdAt);
+      case 1:
+        return new Date(a.createdAt) - new Date(b.createdAt);
+      case 2:
+        return (b.viewCount || b.views || 0) - (a.viewCount || a.views || 0);
+      default:
+        return 0;
+    }
+  });
+
 export const useGetAllVideos = (sortOrder) => {
-  return useQuery({
-    queryKey: ["videos", "all", sortOrder],
-    queryFn: () => getAllVideos(sortOrder),
-    select: (data) => {
-      if (!data) return [];
-
-      const videosArray = Array.isArray(data)
-        ? data
-        : data.videos
-          ? data.videos
-          : [];
-
-      const processedData = videosArray.map((item) => {
-        if (item.video && typeof item.video === "object") {
-          return {
-            ...item.video,
-            ...item,
-          };
-        }
-        return item;
-      });
-
-      const sortedData = [...processedData].sort((a, b) => {
-        switch (sortOrder) {
-          case 0:
-            return new Date(b.createdAt) - new Date(a.createdAt);
-          case 1:
-            return new Date(a.createdAt) - new Date(b.createdAt);
-          case 2:
-            return (
-              (b.viewCount || b.views || 0) - (a.viewCount || a.views || 0)
-            );
-          default:
-            return 0;
-        }
-      });
-
-      return sortedData;
-    },
+  return useInfiniteQuery({
+    queryKey: ["videos", "all"],
+    queryFn: ({ pageParam }) => getAllVideos({ cursor: pageParam }),
+    ...infiniteVideoOptions,
+    select: (data) => sortVideos(toVideoList(data), sortOrder),
   });
 };
 
 export const useGetMyVideos = () => {
-  return useQuery({
+  return useInfiniteQuery({
     queryKey: ["videos", "my"],
-    queryFn: getMyVideos,
-    select: (data) => {
-      if (!data) return [];
-
-      const processedData = Array.isArray(data)
-        ? data.map((item) => {
-            if (item.video && typeof item.video === "object") {
-              return {
-                ...item.video,
-                ...item,
-              };
-            }
-            return item;
-          })
-        : [];
-
-      return processedData;
-    },
+    queryFn: ({ pageParam }) => getMyVideos({ cursor: pageParam }),
+    ...infiniteVideoOptions,
+    select: toVideoList,
   });
 };
 
