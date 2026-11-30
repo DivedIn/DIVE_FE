@@ -86,7 +86,7 @@ export default function InterviewPage() {
         !isSubmitted &&
         !window.confirm(
           isLastQuestion
-            ? "이 질문에 답변하지 않았어요. 그래도 면접을 종료할까요?"
+            ? "이 질문에 답변하지 않았어요. 그래도 나갈까요?"
             : "이 질문에 답변하지 않았어요. 다음 질문으로 넘어갈까요?",
         )
       ) {
@@ -132,6 +132,7 @@ export default function InterviewPage() {
       setStream(newStream);
       if (videoRef.current) {
         videoRef.current.srcObject = newStream;
+        videoRef.current.play().catch(() => {});
       }
       setIsReady(true);
       setError("");
@@ -301,7 +302,7 @@ export default function InterviewPage() {
               {!isRecording && !isUploading && isSubmitted && (
                 <div className="flex items-center gap-2">
                   <FiCheckCircle size={14} className="text-green-400" />
-                  <span className="font-medium text-sm">답변 제출 완료</span>
+                  <span className="font-medium text-sm">답변 완료 · 분석 중</span>
                 </div>
               )}
               {isRecording && (
@@ -340,21 +341,26 @@ export default function InterviewPage() {
 
       <div className="flex-shrink-0 border-t bg-white p-6">
         <div className="mx-auto flex max-w-4xl items-center justify-between">
-          <button
-            onClick={handleExit}
-            className="flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 font-medium text-gray-700 hover:bg-gray-50"
-          >
-            <IoMdExit size={20} />
-            나가기
-          </button>
+          {/* 중간에 그만두는 나가기. 마지막 질문에서는 오른쪽 "나가기"가 대신하므로 숨긴다 */}
+          {isLastQuestion ? (
+            <span />
+          ) : (
+            <button
+              onClick={handleExit}
+              className="flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 font-medium text-gray-700 hover:bg-gray-50"
+            >
+              <IoMdExit size={20} />
+              나가기
+            </button>
+          )}
           <div className="flex gap-2">
-            {/* 녹화 버튼: 녹화를 멈추는 순간 영상이 업로드되고 AI 피드백이 시작되므로 "답변 제출"로 부른다 */}
+            {/* 녹화 버튼: 녹화를 멈추는 순간 영상이 업로드되고 AI 피드백이 시작되므로 "답변 완료"로 부른다 */}
             <button
               onClick={toggleRecording}
               disabled={!isReady || isUploading}
               className={`flex items-center gap-2 rounded-lg px-4 py-2 font-medium ${
                 isRecording
-                  ? "bg-red-500 text-white hover:bg-red-600"
+                  ? "bg-indigo-600 text-white hover:bg-indigo-700"
                   : isSubmitted
                     ? "border border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
                     : "bg-blue-500 text-white hover:bg-blue-600"
@@ -368,24 +374,35 @@ export default function InterviewPage() {
                 <FiVideo size={18} />
               )}
               {isRecording
-                ? "답변 제출"
+                ? "답변 완료"
                 : isSubmitted
                   ? "다시 녹화"
                   : "녹화 시작"}
             </button>
-            {/* 다음 질문 / 면접 종료: 답변을 제출한 뒤에 눈에 띄게 강조한다 */}
-            <button
-              onClick={handleNextQuestion}
-              disabled={isUploading}
-              className={`flex items-center gap-2 rounded-lg px-4 py-2 font-medium disabled:cursor-not-allowed disabled:opacity-50 ${
-                isSubmitted && !isRecording
-                  ? "bg-indigo-500 text-white hover:bg-indigo-600"
-                  : "border border-gray-300 bg-white text-gray-600 hover:bg-gray-50"
-              }`}
-            >
-              {isLastQuestion ? "면접 종료" : "다음 질문"}
-              <HiArrowRight size={18} />
-            </button>
+            {/* 마지막 질문: 면접을 마치고 나가는 버튼(빨간색) / 그 외: 다음 질문 */}
+            {isLastQuestion ? (
+              <button
+                onClick={handleNextQuestion}
+                disabled={isUploading}
+                className="flex items-center gap-2 rounded-lg bg-red-500 px-4 py-2 font-medium text-white hover:bg-red-600 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <IoMdExit size={18} />
+                나가기
+              </button>
+            ) : (
+              <button
+                onClick={handleNextQuestion}
+                disabled={isUploading}
+                className={`flex items-center gap-2 rounded-lg px-4 py-2 font-medium disabled:cursor-not-allowed disabled:opacity-50 ${
+                  isSubmitted && !isRecording
+                    ? "bg-indigo-500 text-white hover:bg-indigo-600"
+                    : "border border-gray-300 bg-white text-gray-600 hover:bg-gray-50"
+                }`}
+              >
+                다음 질문
+                <HiArrowRight size={18} />
+              </button>
+            )}
           </div>
         </div>
       </div>

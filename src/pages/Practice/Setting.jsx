@@ -10,6 +10,8 @@ export default function SettingPage() {
   // 지금 켜져 있는 스트림. state는 정리 함수(cleanup)에서 옛날 값(null)으로 보여서 카메라가
   // 꺼지지 않았다. 항상 최신 값을 보는 ref로 들고 있다가 끈다.
   const streamRef = useRef(null);
+  // 카메라 연결 요청 번호. 요청이 겹치면 마지막 요청 결과만 쓰고 앞의 것은 바로 끈다.
+  const requestIdRef = useRef(0);
 
   const stopStream = () => {
     streamRef.current?.getTracks().forEach((track) => track.stop());
@@ -30,11 +32,15 @@ export default function SettingPage() {
 
   const getDevices = async () => {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
+      const probe = await navigator.mediaDevices.getUserMedia({
         video: true,
         audio: true,
       });
-      stream.getTracks().forEach((track) => track.stop());
+      // 브라우저(시스템)가 기본으로 고른 장치. 목록의 첫 번째 장치는 아이폰 연속성 카메라나
+      // OBS 같은 가상 카메라일 수 있어 검은 화면이 나오므로, 기본 장치를 처음 값으로 쓴다.
+      const defaultVideoId = probe.getVideoTracks()[0]?.getSettings().deviceId;
+      const defaultAudioId = probe.getAudioTracks()[0]?.getSettings().deviceId;
+      probe.getTracks().forEach((track) => track.stop());
 
       const devices = await navigator.mediaDevices.enumerateDevices();
       const videoDevices = devices.filter(
@@ -47,9 +53,11 @@ export default function SettingPage() {
       setDevices({ videoDevices, audioDevices });
 
       if (videoDevices.length > 0 && audioDevices.length > 0) {
+        const pick = (list, id) =>
+          list.find((d) => d.deviceId === id)?.deviceId ?? list[0].deviceId;
         const initialDevices = {
-          videoDeviceId: videoDevices[0].deviceId,
-          audioDeviceId: audioDevices[0].deviceId,
+          videoDeviceId: pick(videoDevices, defaultVideoId),
+          audioDeviceId: pick(audioDevices, defaultAudioId),
         };
         console.log("Initial devices:", initialDevices);
         setSelectedDevices(initialDevices);
@@ -61,6 +69,7 @@ export default function SettingPage() {
   };
 
   const getStream = async () => {
+    const requestId = ++requestIdRef.current;
     try {
       setIsLoading(true);
 
@@ -81,14 +90,21 @@ export default function SettingPage() {
         },
       });
 
+      // 그 사이에 더 새로운 요청이 있었다면 이 스트림은 쓰지 않고 바로 끈다.
+      if (requestId !== requestIdRef.current) {
+        newStream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+
       streamRef.current = newStream;
       setStream(newStream);
       setError("");
     } catch (err) {
+      if (requestId !== requestIdRef.current) return;
       setError("카메라/마이크 접근에 실패했습니다. 권한을 확인해주세요.");
       console.error(err);
     } finally {
-      setIsLoading(false);
+      if (requestId === requestIdRef.current) setIsLoading(false);
     }
   };
 
@@ -102,15 +118,21 @@ export default function SettingPage() {
   useEffect(() => {
     getDevices();
     // 페이지를 떠나면(다음·뒤로가기·다른 메뉴) 카메라를 끈다.
-    return stopStream;
+    // 아직 연결 중인 요청이 있으면 그 결과도 버리도록 요청 번호를 올린다.
+    return () => {
+      requestIdRef.current += 1;
+      stopStream();
+    };
   }, []);
 
   // <video>는 항상 화면에 두고, 스트림이 바뀔 때마다 연결한다.
   // (예전에는 연결 중엔 <video>를 그리지 않아서, 스트림을 붙일 대상이 없어 검은 화면이 됐다.)
   useEffect(() => {
-    if (videoRef.current) {
-      videoRef.current.srcObject = stream;
-    }
+    const video = videoRef.current;
+    if (!video) return;
+    video.srcObject = stream;
+    // autoPlay만으로는 브라우저에 따라 첫 프레임에서 멈춰 있는 경우가 있어 재생을 직접 시작한다.
+    if (stream) video.play().catch(() => {});
   }, [stream]);
 
   useEffect(() => {
@@ -124,11 +146,13 @@ export default function SettingPage() {
   }, [selectedDevices]);
 
   const handlePrevious = () => {
+    requestIdRef.current += 1;
     stopStream();
     navigate(-1);
   };
 
   const handleNext = () => {
+    requestIdRef.current += 1;
     stopStream(); // 면접 화면이 카메라를 새로 연다
     navigate("/interview", {
       state: {
