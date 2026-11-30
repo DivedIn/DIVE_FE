@@ -172,8 +172,8 @@ export default function LandingHero({ className = "" }) {
           </div>
         </div>
 
-        {/* ③ AI 피드백: 녹화 화면 오른쪽 가장자리에 걸치게 */}
-        <div className="absolute right-0 top-[30%] z-30 w-[44%] rotate-2">
+        {/* ③ AI 피드백: 녹화 화면의 비어 있는 오른쪽 영역에 겹치게 */}
+        <div className="absolute right-[10%] top-[28%] z-30 w-[40%] rotate-2">
           <div className="dive-float-c">
             <FeedbackCard />
           </div>
