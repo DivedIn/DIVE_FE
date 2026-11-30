@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
-import { FaBell, FaUser } from "react-icons/fa";
+import { LuBell, LuUser } from "react-icons/lu";
+import useAuthStore from "@store/authStore";
 import UserModal from "@components/UserModal";
 import NotificationModal from "@components/NotificationModal";
 import { useNotification } from "@hooks/useNotification";
@@ -7,7 +8,9 @@ import { useNotification } from "@hooks/useNotification";
 export default function UserNavbar() {
   const [isUserModalOpen, setIsUserModalOpen] = useState(false);
   const [isNotificationModalOpen, setIsNotificationModalOpen] = useState(false);
-  const { unreadCount, markAllAsRead } = useNotification();
+  const { unreadCount } = useNotification();
+  const userInfo = useAuthStore((state) => state.userInfo);
+  const [avatarError, setAvatarError] = useState(false);
 
   const userButtonRef = useRef(null);
   const notificationButtonRef = useRef(null);
@@ -55,38 +58,61 @@ export default function UserNavbar() {
   }, []);
 
   return (
-    <nav className="fixed right-0 top-0 flex h-16 items-center justify-end pr-10">
-      <div className="flex items-center space-x-4">
+    <nav className="fixed right-0 top-0 flex h-16 items-center justify-end pr-8">
+      <div className="flex items-center gap-2">
         <div className="relative">
           <button
+            type="button"
             ref={notificationButtonRef}
-            className="relative rounded-full p-3 text-gray-600 transition-colors duration-200 hover:bg-gray-200 hover:text-gray-800"
+            aria-label="알림"
+            className={`relative flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-200 ${
+              isNotificationModalOpen
+                ? "bg-indigo-50 text-indigo-600"
+                : "text-gray-500 hover:bg-gray-100 hover:text-gray-800"
+            }`}
             onClick={toggleNotificationModal}
           >
-            <FaBell size={20} />
+            <LuBell size={20} />
             {unreadCount > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 font-bold text-xs text-white">
+              <span className="absolute right-1 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-rose-500 px-1 font-bold text-[10px] text-white ring-2 ring-white">
                 {unreadCount > 9 ? "9+" : unreadCount}
               </span>
             )}
           </button>
           {isNotificationModalOpen && (
             <div ref={notificationModalRef}>
-              <NotificationModal onClick={(e) => e.stopPropagation()} />
+              <NotificationModal />
             </div>
           )}
         </div>
         <div className="relative">
           <button
+            type="button"
             ref={userButtonRef}
-            className="flex items-center space-x-2 rounded-full p-3 text-gray-600 transition-colors duration-200 hover:bg-gray-200 hover:text-gray-800"
+            aria-label="내 정보"
+            className={`flex h-10 w-10 items-center justify-center overflow-hidden rounded-full ring-2 transition-all duration-200 ${
+              isUserModalOpen
+                ? "ring-indigo-400"
+                : "ring-transparent hover:ring-gray-200"
+            }`}
             onClick={toggleUserModal}
           >
-            <FaUser size={20} />
+            {userInfo?.imageUrl && !avatarError ? (
+              <img
+                src={userInfo.imageUrl}
+                alt="내 프로필"
+                className="h-full w-full object-cover"
+                onError={() => setAvatarError(true)}
+              />
+            ) : (
+              <span className="flex h-full w-full items-center justify-center bg-gradient-to-br from-indigo-100 to-blue-100 text-indigo-600">
+                <LuUser size={19} />
+              </span>
+            )}
           </button>
           {isUserModalOpen && (
             <div ref={userModalRef}>
-              <UserModal onClick={(e) => e.stopPropagation()} />
+              <UserModal />
             </div>
           )}
         </div>

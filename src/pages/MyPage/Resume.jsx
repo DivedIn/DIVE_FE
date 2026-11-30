@@ -161,8 +161,8 @@ export default function ResumePage() {
   };
 
   return (
-    // 넓은 화면에서 한쪽으로 퍼지지 않도록 최대 너비를 두고 가운데 정렬한다.
-    <div className="mx-auto w-full max-w-5xl px-6 py-4">
+    // 다른 목록 페이지(면접 영상·세트)와 같은 위치에서 시작하도록 왼쪽 정렬한다.
+    <div className="p-4">
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 className="font-bold text-2xl">내 이력서 관리</h2>

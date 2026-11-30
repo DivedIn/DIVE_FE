@@ -105,7 +105,7 @@ function PlanCard({ plan }) {
 
 export default function PlanPage() {
   return (
-    <div className="mx-auto w-full max-w-5xl px-6 py-4">
+    <div className="p-4">
       <div className="mb-10">
         <h2 className="font-bold text-2xl">플랜 업그레이드</h2>
         <p className="mt-2 text-gray-500">

@@ -9,9 +9,11 @@ export default function PublicLayout({ children }) {
 
   return (
     <div className="flex min-h-screen">
-      {/* 사이드바: 닫히면 왼쪽 밖으로 밀어서 숨긴다 */}
+      {/* 사이드바: 닫히면 왼쪽 밖으로 밀어서 숨긴다.
+          transform이 걸린 요소는 안쪽 fixed 요소의 기준이 되므로, 화면 높이(h-screen)를 꼭 줘야
+          사이드바(h-full)가 0 높이로 잘리지 않는다. */}
       <div
-        className={`fixed left-0 top-0 z-40 w-60 transition-transform duration-300 ${
+        className={`fixed left-0 top-0 z-40 h-screen w-60 transition-transform duration-300 ${
           isSidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >

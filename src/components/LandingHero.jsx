@@ -5,7 +5,7 @@ import { HiSparkles } from "react-icons/hi";
 /**
  * 랜딩 히어로 그래픽.
  * 이미지 파일 없이 DIVE 사용 흐름(질문 세트 → 면접 녹화 → AI 피드백)을 카드 3장으로 보여준다.
- * 녹화 화면 속 캐릭터는 후드티를 입은 개발자로, 면접 질문에 답하는 모습이다.
+ * 녹화 화면 속 캐릭터는 헤드셋을 쓴 후드티 차림의 개발자로, 면접 질문에 답하는 모습이다.
  */
 
 // 애니메이션 정의. 움직임 줄이기 설정을 켠 사용자에게는 모두 끈다.
@@ -20,7 +20,7 @@ const HERO_STYLES = `
 .dive-float-b { animation: dive-float 7s ease-in-out infinite 0.8s; }
 .dive-float-c { animation: dive-float 5.5s ease-in-out infinite 1.6s; }
 .dive-blink { animation: dive-blink 4s infinite; transform-box: fill-box; transform-origin: center; }
-.dive-talk { animation: dive-talk 0.45s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.dive-talk { animation: dive-talk 0.45s ease-in-out infinite; transform-box: fill-box; transform-origin: top; }
 .dive-wave { animation: dive-wave 0.9s ease-in-out infinite; transform-origin: bottom; }
 .dive-fill { animation: dive-fill 1.6s ease-out 0.6s both; }
 .dive-pulse { animation: dive-pulse 1.4s ease-in-out infinite; }
@@ -32,89 +32,122 @@ const HERO_STYLES = `
 
 const WAVE_DELAYS = [0, 0.15, 0.3, 0.1, 0.25, 0.05, 0.2];
 
-function DiverCharacter() {
+function DiveCharacter() {
   return (
     <svg
-      viewBox="0 0 200 170"
+      viewBox="0 0 200 180"
       className="h-full w-full"
       role="img"
-      aria-label="면접에 답하는 DIVE 캐릭터"
+      aria-label="헤드셋을 쓰고 면접에 답하는 DIVE 캐릭터"
     >
+      {/* 등 뒤 후드 */}
+      <ellipse cx="100" cy="128" rx="44" ry="18" fill="#A5B4FC" />
       {/* 후드티 몸통 */}
       <path
-        d="M38 170 C40 132 64 116 100 116 C136 116 160 132 162 170 Z"
+        d="M30 180 C32 142 60 124 100 124 C140 124 168 142 170 180 Z"
         fill="#6366F1"
       />
+      {/* 목둘레 */}
       <path
-        d="M74 120 C80 134 120 134 126 120"
+        d="M74 128 C82 140 118 140 126 128"
         fill="none"
-        stroke="#4F46E5"
-        strokeWidth="6"
+        stroke="#818CF8"
+        strokeWidth="7"
         strokeLinecap="round"
       />
       {/* 후드 끈 */}
-      <line
-        x1="90"
-        y1="130"
-        x2="88"
-        y2="152"
-        stroke="#fff"
-        strokeWidth="3"
-        strokeLinecap="round"
-      />
-      <line
-        x1="110"
-        y1="130"
-        x2="112"
-        y2="152"
-        stroke="#fff"
-        strokeWidth="3"
-        strokeLinecap="round"
-      />
-      {/* 목 */}
-      <rect x="90" y="100" width="20" height="20" rx="8" fill="#F6C7A8" />
-      {/* 얼굴 */}
-      <circle cx="100" cy="74" r="42" fill="#FFD9C2" />
-      {/* 귀 */}
-      <circle cx="58" cy="78" r="8" fill="#FFD0B5" />
-      <circle cx="142" cy="78" r="8" fill="#FFD0B5" />
-      {/* 머리카락 */}
       <path
-        d="M58 70 C54 36 80 24 102 26 C128 28 148 42 142 72 C134 58 120 50 104 52 C88 50 70 56 58 70 Z"
-        fill="#2B2D42"
+        d="M90 136 L88 158"
+        stroke="#EEF2FF"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+      <path
+        d="M110 136 L112 158"
+        stroke="#EEF2FF"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+      <circle cx="88" cy="160" r="2.5" fill="#EEF2FF" />
+      <circle cx="112" cy="160" r="2.5" fill="#EEF2FF" />
+      {/* 목 */}
+      <rect x="91" y="112" width="18" height="18" rx="7" fill="#F2C4A6" />
+
+      {/* 뒷머리 */}
+      <path
+        d="M52 88 C46 42 74 22 100 22 C126 22 154 42 148 88 Z"
+        fill="#4A3A35"
+      />
+      {/* 귀 */}
+      <circle cx="56" cy="90" r="7" fill="#FFD5C0" />
+      <circle cx="144" cy="90" r="7" fill="#FFD5C0" />
+      {/* 얼굴 */}
+      <ellipse cx="100" cy="84" rx="44" ry="42" fill="#FFE3D3" />
+      {/* 앞머리 */}
+      <path
+        d="M56 78 C56 48 78 34 102 34 C126 34 146 48 145 76 C138 64 126 58 116 60 C110 51 98 49 90 57 C82 53 68 60 62 72 C60 75 58 77 56 78 Z"
+        fill="#4A3A35"
+      />
+      <path
+        d="M84 42 C92 38 104 38 112 41"
+        fill="none"
+        stroke="#6B5750"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+
+      {/* 눈썹 */}
+      <path
+        d="M76 79 Q83 75 90 79"
+        fill="none"
+        stroke="#4A3A35"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+      />
+      <path
+        d="M110 79 Q117 75 124 79"
+        fill="none"
+        stroke="#4A3A35"
+        strokeWidth="2.6"
+        strokeLinecap="round"
       />
       {/* 눈 (깜빡임) */}
-      <ellipse
-        className="dive-blink"
-        cx="84"
-        cy="80"
-        rx="5"
-        ry="6.5"
-        fill="#1D1D1F"
-      />
-      <ellipse
-        className="dive-blink"
-        cx="116"
-        cy="80"
-        rx="5"
-        ry="6.5"
-        fill="#1D1D1F"
-      />
-      <circle cx="86" cy="78" r="1.6" fill="#fff" />
-      <circle cx="118" cy="78" r="1.6" fill="#fff" />
+      <g className="dive-blink">
+        <ellipse cx="83" cy="91" rx="6" ry="7.5" fill="#2E2A36" />
+        <ellipse cx="117" cy="91" rx="6" ry="7.5" fill="#2E2A36" />
+        <circle cx="85.2" cy="88.2" r="2.3" fill="#fff" />
+        <circle cx="119.2" cy="88.2" r="2.3" fill="#fff" />
+        <circle cx="81.4" cy="93.6" r="1" fill="#fff" />
+        <circle cx="115.4" cy="93.6" r="1" fill="#fff" />
+      </g>
       {/* 볼 */}
-      <circle cx="74" cy="92" r="6" fill="#FB7185" opacity="0.35" />
-      <circle cx="126" cy="92" r="6" fill="#FB7185" opacity="0.35" />
+      <ellipse cx="71" cy="103" rx="7" ry="4" fill="#FFA8B0" opacity="0.55" />
+      <ellipse cx="129" cy="103" rx="7" ry="4" fill="#FFA8B0" opacity="0.55" />
       {/* 입 (말하는 중) */}
-      <rect
+      <path
         className="dive-talk"
-        x="93"
-        y="94"
-        width="14"
-        height="9"
-        rx="4.5"
-        fill="#BE123C"
+        d="M93 104 Q100 113 107 104 Z"
+        fill="#E85D75"
       />
+
+      {/* 헤드셋 */}
+      <path
+        d="M54 86 C50 34 150 34 146 86"
+        fill="none"
+        stroke="#312E81"
+        strokeWidth="5"
+        strokeLinecap="round"
+      />
+      <rect x="46" y="78" width="13" height="21" rx="6.5" fill="#4F46E5" />
+      <rect x="141" y="78" width="13" height="21" rx="6.5" fill="#4F46E5" />
+      <path
+        d="M52 98 C54 114 74 118 84 112"
+        fill="none"
+        stroke="#312E81"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+      <circle cx="86.5" cy="110.5" r="4.2" fill="#4F46E5" />
     </svg>
   );
 }
@@ -144,7 +177,7 @@ function RecordingCard() {
 
       <div className="relative aspect-video overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-100 via-sky-50 to-blue-100">
         <div className="absolute inset-x-0 bottom-0 mx-auto h-[92%] w-[70%]">
-          <DiverCharacter />
+          <DiveCharacter />
         </div>
         {/* 음성 파형 */}
         <div className="absolute bottom-3 left-3 flex h-8 items-end gap-1 rounded-lg bg-white/70 px-2 py-1.5 backdrop-blur">
@@ -245,22 +278,22 @@ export default function LandingHero({ className = "" }) {
         <div className="pointer-events-none absolute -left-10 top-6 h-64 w-64 rounded-full bg-indigo-300/40 blur-3xl" />
         <div className="pointer-events-none absolute -right-6 bottom-0 h-72 w-72 rounded-full bg-blue-300/40 blur-3xl" />
 
-        {/* ① 메인 녹화 카드 */}
-        <div className="relative z-10 mx-auto w-[78%] -rotate-2">
+        {/* ① 메인 녹화 카드: 왼쪽에 두고, 피드백 카드가 오른쪽 가장자리만 살짝 겹치게 한다 */}
+        <div className="relative z-10 w-[74%] -rotate-2">
           <div className="dive-float-a">
             <RecordingCard />
           </div>
         </div>
 
-        {/* ② 질문 세트 칩 */}
-        <div className="absolute -left-2 bottom-[6%] z-20 w-[38%] rotate-3">
+        {/* ② 질문 세트 칩: 녹화 카드 아래 모서리에 살짝 걸치게 (질문 문구는 가리지 않음) */}
+        <div className="absolute -bottom-[30%] left-[2%] z-20 w-[36%] rotate-3">
           <div className="dive-float-b">
             <QuestionSetCard />
           </div>
         </div>
 
-        {/* ③ AI 피드백 */}
-        <div className="absolute -bottom-[8%] right-0 z-30 w-[46%] rotate-2">
+        {/* ③ AI 피드백: 녹화 화면 오른쪽 가장자리에 걸치게 */}
+        <div className="absolute right-0 top-[30%] z-30 w-[44%] rotate-2">
           <div className="dive-float-c">
             <FeedbackCard />
           </div>

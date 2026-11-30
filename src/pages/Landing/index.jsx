@@ -53,7 +53,7 @@ export default function LandingPage() {
           </svg>
 
           {/* 오른쪽 히어로 그래픽 (예전 interview.png 자리) */}
-          <LandingHero className="absolute bottom-[14%] right-[6%] hidden w-[42%] max-w-[620px] lg:block" />
+          <LandingHero className="absolute right-[6%] top-[22%] hidden w-[44%] max-w-[640px] lg:block" />
 
           <div className="mt-[7vh] font-bold text-6xl text-[#1D1D1F]">
             <h1 className="mb-4 ml-8">막막한 기술 면접,</h1>
