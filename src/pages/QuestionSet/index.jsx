@@ -11,7 +11,8 @@ export default function QuestionSetPage() {
   const questionSetSortOrder = useSortStore(
     (state) => state.questionSetSortOrder,
   );
-  const { data: questionSets, isLoading } =
+  // 응답이 없거나 실패해도 .filter에서 화면이 깨지지 않도록 빈 배열을 기본값으로 둔다.
+  const { data: questionSets = [], isLoading } =
     useGetQuestionSets(questionSetSortOrder);
 
   if (isLoading) {
@@ -44,11 +45,17 @@ export default function QuestionSetPage() {
           <SortButton />
         </div>
       </div>
-      <div className="flex flex-wrap justify-start gap-3">
-        {filteredQuestionSets?.map((questionSet) => (
-          <QuestionSet key={questionSet.id} {...questionSet} />
-        ))}
-      </div>
+      {filteredQuestionSets.length === 0 ? (
+        <div className="flex h-[50vh] items-center justify-center text-gray-500">
+          등록된 면접 세트가 없습니다.
+        </div>
+      ) : (
+        <div className="flex flex-wrap justify-start gap-3">
+          {filteredQuestionSets.map((questionSet) => (
+            <QuestionSet key={questionSet.id} {...questionSet} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
