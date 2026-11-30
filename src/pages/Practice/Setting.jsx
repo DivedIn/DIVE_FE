@@ -7,6 +7,14 @@ export default function SettingPage() {
   const navigate = useNavigate();
   const { selectedSet, selectedQuestions } = location.state || {};
   const videoRef = useRef(null);
+  // 지금 켜져 있는 스트림. state는 정리 함수(cleanup)에서 옛날 값(null)으로 보여서 카메라가
+  // 꺼지지 않았다. 항상 최신 값을 보는 ref로 들고 있다가 끈다.
+  const streamRef = useRef(null);
+
+  const stopStream = () => {
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+  };
 
   const [devices, setDevices] = useState({
     videoDevices: [],
@@ -56,9 +64,7 @@ export default function SettingPage() {
     try {
       setIsLoading(true);
 
-      if (stream) {
-        stream.getTracks().forEach((track) => track.stop());
-      }
+      stopStream();
 
       const newStream = await navigator.mediaDevices.getUserMedia({
         video: {
@@ -75,10 +81,8 @@ export default function SettingPage() {
         },
       });
 
+      streamRef.current = newStream;
       setStream(newStream);
-      if (videoRef.current) {
-        videoRef.current.srcObject = newStream;
-      }
       setError("");
     } catch (err) {
       setError("카메라/마이크 접근에 실패했습니다. 권한을 확인해주세요.");
@@ -97,13 +101,17 @@ export default function SettingPage() {
 
   useEffect(() => {
     getDevices();
-
-    return () => {
-      if (stream) {
-        stream.getTracks().forEach((track) => track.stop());
-      }
-    };
+    // 페이지를 떠나면(다음·뒤로가기·다른 메뉴) 카메라를 끈다.
+    return stopStream;
   }, []);
+
+  // <video>는 항상 화면에 두고, 스트림이 바뀔 때마다 연결한다.
+  // (예전에는 연결 중엔 <video>를 그리지 않아서, 스트림을 붙일 대상이 없어 검은 화면이 됐다.)
+  useEffect(() => {
+    if (videoRef.current) {
+      videoRef.current.srcObject = stream;
+    }
+  }, [stream]);
 
   useEffect(() => {
     if (selectedDevices.videoDeviceId && selectedDevices.audioDeviceId) {
@@ -116,13 +124,12 @@ export default function SettingPage() {
   }, [selectedDevices]);
 
   const handlePrevious = () => {
-    if (stream) {
-      stream.getTracks().forEach((track) => track.stop());
-    }
+    stopStream();
     navigate(-1);
   };
 
   const handleNext = () => {
+    stopStream(); // 면접 화면이 카메라를 새로 연다
     navigate("/interview", {
       state: {
         selectedSet,
@@ -150,6 +157,13 @@ export default function SettingPage() {
           <div className="flex h-[calc(100vh-192px)] w-full items-center justify-center overflow-y-auto bg-gray-100">
             <div className="flex w-1/2 flex-col items-center space-y-6">
               <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-black shadow-xl">
+                <video
+                  ref={videoRef}
+                  autoPlay
+                  playsInline
+                  muted
+                  className="h-full w-full scale-x-[-1] object-cover"
+                />
                 {isLoading ? (
                   <div className="absolute inset-0 flex items-center justify-center bg-gray-900">
                     <span className="text-lg text-white">
@@ -168,15 +182,7 @@ export default function SettingPage() {
                       다시 시도
                     </button>
                   </div>
-                ) : (
-                  <video
-                    ref={videoRef}
-                    autoPlay
-                    playsInline
-                    muted
-                    className="h-full w-full scale-x-[-1] object-cover"
-                  />
-                )}
+                ) : null}
               </div>
 
               <div className="flex w-full justify-center gap-4">

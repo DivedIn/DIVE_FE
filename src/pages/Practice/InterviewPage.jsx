@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { IoMdExit } from "react-icons/io";
-import { FiVideo, FiVideoOff } from "react-icons/fi";
+import { FiVideo, FiSend, FiRotateCcw, FiCheckCircle } from "react-icons/fi";
 import { HiArrowRight } from "react-icons/hi";
 import Modal from "@components/Modal";
 import { useUploadVideo } from "@hooks/useVideo";
@@ -14,6 +14,9 @@ export default function InterviewPage() {
   const mediaRecorderRef = useRef(null);
   const timerRef = useRef(null);
   const chunksRef = useRef([]);
+  // 지금 켜져 있는 스트림. 정리 함수에서 state(stream)는 처음 값(null)으로 보여 카메라가
+  // 꺼지지 않았다. 항상 최신 값을 보는 ref로 들고 있다가 끈다.
+  const streamRef = useRef(null);
   const uploadVideoMutation = useUploadVideo();
   const { selectedSet, selectedQuestions, selectedDevices } =
     location.state || {};
@@ -25,9 +28,12 @@ export default function InterviewPage() {
   const [isReady, setIsReady] = useState(false);
   const [showFinishModal, setShowFinishModal] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  // 답변(영상)을 제출한 질문 번호들. 버튼 문구와 "답변 없이 넘어갈지" 확인에 쓴다.
+  const [submitted, setSubmitted] = useState(() => new Set());
 
   const currentQuestion = selectedQuestions?.[currentQuestionIndex];
   const isLastQuestion = currentQuestionIndex === selectedQuestions.length - 1;
+  const isSubmitted = submitted.has(currentQuestionIndex);
 
   const { userInfo } = useAuthStore();
 
@@ -76,6 +82,16 @@ export default function InterviewPage() {
         }
       }
     } else {
+      if (
+        !isSubmitted &&
+        !window.confirm(
+          isLastQuestion
+            ? "이 질문에 답변하지 않았어요. 그래도 면접을 종료할까요?"
+            : "이 질문에 답변하지 않았어요. 다음 질문으로 넘어갈까요?",
+        )
+      ) {
+        return;
+      }
       if (isLastQuestion) {
         setShowFinishModal(true);
       } else {
@@ -84,7 +100,14 @@ export default function InterviewPage() {
     }
   };
 
+  const stopStream = () => {
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+    if (videoRef.current) videoRef.current.srcObject = null;
+  };
+
   const handleFinish = () => {
+    stopStream();
     navigate("/");
   };
 
@@ -105,6 +128,7 @@ export default function InterviewPage() {
         },
       });
 
+      streamRef.current = newStream;
       setStream(newStream);
       if (videoRef.current) {
         videoRef.current.srcObject = newStream;
@@ -120,18 +144,29 @@ export default function InterviewPage() {
 
   useEffect(() => {
     if (!selectedSet || !selectedQuestions) {
-      navigate("/select-question");
+      navigate("/practice");
       return;
     }
     initializeStream();
 
+    // 페이지를 떠나면 녹화를 멈추고 카메라·마이크를 끈다.
     return () => {
       stopTimer();
-      if (stream) {
-        stream.getTracks().forEach((track) => track.stop());
+      if (mediaRecorderRef.current?.state === "recording") {
+        mediaRecorderRef.current.ondataavailable = null;
+        mediaRecorderRef.current.stop();
       }
+      stopStream();
     };
   }, []);
+
+  // 면접이 끝나면(종료 모달이 뜨면) 더 녹화할 일이 없으니 바로 카메라를 끈다.
+  useEffect(() => {
+    if (showFinishModal && !isRecording) {
+      stopStream();
+      setIsReady(false);
+    }
+  }, [showFinishModal, isRecording]);
 
   const handleExit = () => {
     if (isRecording) {
@@ -141,9 +176,11 @@ export default function InterviewPage() {
         )
       ) {
         resetRecording();
+        stopStream();
         navigate("/");
       }
     } else {
+      stopStream();
       navigate("/");
     }
   };
@@ -175,6 +212,8 @@ export default function InterviewPage() {
               type: "video/webm",
             });
 
+            const answeredIndex = currentQuestionIndex;
+            setSubmitted((prev) => new Set(prev).add(answeredIndex));
             setIsUploading(true);
             uploadVideoMutation.mutate(
               {
@@ -253,10 +292,16 @@ export default function InterviewPage() {
         <div className="relative aspect-video w-full max-w-4xl overflow-hidden rounded-2xl bg-black shadow-xl">
           <div className="absolute right-4 top-4 z-10">
             <div className="flex items-center gap-2 rounded-lg bg-black/50 px-3 py-1.5 text-white backdrop-blur-sm">
-              {isReady && !isRecording && !isUploading && (
+              {isReady && !isRecording && !isUploading && !isSubmitted && (
                 <div className="flex items-center gap-2">
                   <div className="h-2.5 w-2.5 rounded-full bg-green-500"></div>
-                  <span className="font-medium text-sm">녹화 준비중</span>
+                  <span className="font-medium text-sm">녹화 준비 완료</span>
+                </div>
+              )}
+              {!isRecording && !isUploading && isSubmitted && (
+                <div className="flex items-center gap-2">
+                  <FiCheckCircle size={14} className="text-green-400" />
+                  <span className="font-medium text-sm">답변 제출 완료</span>
                 </div>
               )}
               {isRecording && (
@@ -303,27 +348,43 @@ export default function InterviewPage() {
             나가기
           </button>
           <div className="flex gap-2">
+            {/* 녹화 버튼: 녹화를 멈추는 순간 영상이 업로드되고 AI 피드백이 시작되므로 "답변 제출"로 부른다 */}
             <button
               onClick={toggleRecording}
               disabled={!isReady || isUploading}
               className={`flex items-center gap-2 rounded-lg px-4 py-2 font-medium ${
                 isRecording
                   ? "bg-red-500 text-white hover:bg-red-600"
-                  : "bg-blue-500 text-white hover:bg-blue-600"
+                  : isSubmitted
+                    ? "border border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
+                    : "bg-blue-500 text-white hover:bg-blue-600"
               } disabled:cursor-not-allowed disabled:opacity-50`}
             >
-              {isRecording ? <FiVideoOff size={20} /> : <FiVideo size={20} />}
-              {isRecording ? "녹화 중지" : "녹화 시작"}
+              {isRecording ? (
+                <FiSend size={18} />
+              ) : isSubmitted ? (
+                <FiRotateCcw size={18} />
+              ) : (
+                <FiVideo size={18} />
+              )}
+              {isRecording
+                ? "답변 제출"
+                : isSubmitted
+                  ? "다시 녹화"
+                  : "녹화 시작"}
             </button>
+            {/* 다음 질문 / 면접 종료: 답변을 제출한 뒤에 눈에 띄게 강조한다 */}
             <button
               onClick={handleNextQuestion}
               disabled={isUploading}
-              className="flex items-center gap-2 rounded-lg bg-indigo-500 px-4 py-2 font-medium text-white hover:bg-indigo-600 disabled:cursor-not-allowed disabled:opacity-50"
+              className={`flex items-center gap-2 rounded-lg px-4 py-2 font-medium disabled:cursor-not-allowed disabled:opacity-50 ${
+                isSubmitted && !isRecording
+                  ? "bg-indigo-500 text-white hover:bg-indigo-600"
+                  : "border border-gray-300 bg-white text-gray-600 hover:bg-gray-50"
+              }`}
             >
-              {currentQuestionIndex === selectedQuestions.length - 1
-                ? "면접 종료"
-                : "다음 질문"}
-              <HiArrowRight size={20} />
+              {isLastQuestion ? "면접 종료" : "다음 질문"}
+              <HiArrowRight size={18} />
             </button>
           </div>
         </div>
@@ -335,7 +396,14 @@ export default function InterviewPage() {
         title="면접이 종료되었습니다"
       >
         <p>정말 수고하셨습니다🥳</p>
-        <p>잠시 기다리시면 AI 피드백이 제공됩니다🤖</p>
+        {submitted.size > 0 ? (
+          <p>
+            제출한 답변 {submitted.size}개를 분석하고 있어요. 잠시 기다리시면 AI
+            피드백이 제공됩니다🤖
+          </p>
+        ) : (
+          <p>이번 면접에서는 제출한 답변이 없어요.</p>
+        )}
       </Modal>
     </div>
   );
