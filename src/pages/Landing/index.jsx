@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { IoIosArrowDown } from "react-icons/io";
-import InterviewImage from "@assets/images/interview.png";
+import LandingHero from "@components/LandingHero";
 
 export default function LandingPage() {
   const [showArrow, setShowArrow] = useState(true);
@@ -32,14 +32,29 @@ export default function LandingPage() {
   return (
     <div className="h-screen snap-y snap-mandatory overflow-y-scroll scrollbar-hide">
       <main className="bg-[#F5F5F7]">
-        <section
-          className="flex h-screen snap-start flex-col justify-start bg-contain bg-right-bottom bg-no-repeat px-20 pt-32"
-          style={{
-            backgroundImage: `url(${InterviewImage})`,
-            backgroundSize: "43% auto",
-            backgroundPosition: "88% 88%",
-          }}
-        >
+        <section className="relative flex h-screen snap-start flex-col justify-start overflow-hidden px-20 pt-32">
+          {/* 바닥의 옅은 물결: "DIVE(잠수)" 분위기 */}
+          <svg
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-40 w-full"
+            viewBox="0 0 1440 160"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M0 80 C240 40 480 120 720 80 C960 40 1200 120 1440 80 L1440 160 L0 160 Z"
+              fill="#6366F1"
+              opacity="0.06"
+            />
+            <path
+              d="M0 110 C260 70 520 150 780 110 C1040 70 1240 140 1440 110 L1440 160 L0 160 Z"
+              fill="#3B82F6"
+              opacity="0.07"
+            />
+          </svg>
+
+          {/* 오른쪽 히어로 그래픽 (예전 interview.png 자리) */}
+          <LandingHero className="absolute bottom-[14%] right-[6%] hidden w-[42%] max-w-[620px] lg:block" />
+
           <div className="mt-[7vh] font-bold text-6xl text-[#1D1D1F]">
             <h1 className="mb-4 ml-8">막막한 기술 면접,</h1>
             <h1 className="mb-4 ml-8">
