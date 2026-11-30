@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { LuPictureInPicture2 } from "react-icons/lu";
+import { LuPictureInPicture2, LuPlay, LuRotateCcw } from "react-icons/lu";
 
 // 길이 보정이 오래 걸리면(느린 네트워크 등) 이 시간 뒤에는 그냥 컨트롤을 연다.
 const READY_FALLBACK_MS = 4000;
@@ -16,11 +16,16 @@ const READY_FALLBACK_MS = 4000;
 export default function VideoPlayer({ src, poster }) {
   const videoRef = useRef(null);
   const [isReady, setIsReady] = useState(false);
+  // 가운데 큰 재생 버튼: 아직 한 번도 재생하지 않았을 때와, 끝까지 본 뒤(다시 보기)에만 띄운다.
+  const [hasStarted, setHasStarted] = useState(false);
+  const [isEnded, setIsEnded] = useState(false);
   const pipSupported =
     typeof document !== "undefined" && document.pictureInPictureEnabled;
 
   useEffect(() => {
     setIsReady(false);
+    setHasStarted(false);
+    setIsEnded(false);
     const timer = setTimeout(() => setIsReady(true), READY_FALLBACK_MS);
     return () => clearTimeout(timer);
   }, [src]);
@@ -40,6 +45,15 @@ export default function VideoPlayer({ src, poster }) {
     video.addEventListener("durationchange", restore);
     video.currentTime = Number.MAX_SAFE_INTEGER;
   };
+
+  const handlePlayClick = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (isEnded) video.currentTime = 0;
+    video.play().catch((err) => console.error("재생 실패:", err));
+  };
+
+  const showPlayOverlay = isReady && (!hasStarted || isEnded);
 
   const openPip = async () => {
     try {
@@ -66,9 +80,30 @@ export default function VideoPlayer({ src, poster }) {
           controlsList="nodownload"
           onContextMenu={(e) => e.preventDefault()}
           onLoadedMetadata={handleLoadedMetadata}
+          onPlay={() => {
+            setHasStarted(true);
+            setIsEnded(false);
+          }}
+          onEnded={() => setIsEnded(true)}
           preload="metadata"
           className="h-full w-full"
         />
+        {showPlayOverlay && (
+          <button
+            type="button"
+            onClick={handlePlayClick}
+            aria-label={isEnded ? "다시 보기" : "재생"}
+            className="group absolute inset-0 flex items-center justify-center bg-black/20 transition-colors duration-200 hover:bg-black/30"
+          >
+            <span className="flex h-20 w-20 items-center justify-center rounded-full bg-white/90 text-indigo-600 shadow-xl transition-transform duration-200 group-hover:scale-105">
+              {isEnded ? (
+                <LuRotateCcw size={30} />
+              ) : (
+                <LuPlay size={32} className="ml-1" fill="currentColor" />
+              )}
+            </span>
+          </button>
+        )}
         {!isReady && (
           <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-center gap-2 bg-gradient-to-t from-black/60 to-transparent py-4 font-medium text-sm text-white">
             <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
