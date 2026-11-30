@@ -50,12 +50,20 @@ export default function UserModal() {
         >
           내 면접 세트
         </Link>
-        <div className="block w-full px-4 py-2 text-center hover:bg-gray-100">
+        <Link
+          to="/myPage/resume"
+          className="block w-full px-4 py-2 text-center hover:bg-gray-100"
+          onClick={() => handleNavigation("/myPage/resume")}
+        >
           내 이력서 관리
-        </div>
-        <div className="block w-full px-4 py-2 text-center hover:bg-gray-100">
+        </Link>
+        <Link
+          to="/myPage/plan"
+          className="block w-full px-4 py-2 text-center hover:bg-gray-100"
+          onClick={() => handleNavigation("/myPage/plan")}
+        >
           플랜 업그레이드
-        </div>
+        </Link>
         <div
           className="block w-full cursor-pointer px-4 py-2 text-center hover:bg-gray-100"
           onClick={handleLogout}

@@ -14,6 +14,8 @@ import SettingPage from "@pages/Practice/Setting";
 import MyPage from "@pages/MyPage";
 import MyVideo from "@pages/MyPage/Video";
 import MyQuestionSet from "@pages/MyPage/QuestionSet";
+import ResumePage from "@pages/MyPage/Resume";
+import PlanPage from "@pages/MyPage/Plan";
 import QuestionSetDetailPage from "@pages/QuestionSet/QuestionSetDetailPage";
 import InterviewPage from "@pages/Practice/InterviewPage";
 import VideoDetailPage from "@pages/Video/VideoDetailPage";
@@ -39,6 +41,16 @@ const routes = [
   {
     path: "/myPage/questionSet",
     element: <MyQuestionSet />,
+    isPublic: false,
+  },
+  {
+    path: "/myPage/resume",
+    element: <ResumePage />,
+    isPublic: false,
+  },
+  {
+    path: "/myPage/plan",
+    element: <PlanPage />,
     isPublic: false,
   },
   {
