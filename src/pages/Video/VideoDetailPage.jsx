@@ -5,10 +5,12 @@ import { getCategoryStyle } from "@utils/categoryStyles";
 import useAuthStore from "@store/authStore";
 import VideoComments from "./VideoComments";
 import VideoFeedback from "./VideoFeedback";
+import QueryError from "@components/QueryError";
 
 export default function VideoDetailPage() {
   const { id } = useParams();
-  const { data, isLoading } = useGetVideo(id);
+  const { data, isLoading, isError, error, refetch, isRefetching } =
+    useGetVideo(id);
   const { userInfo } = useAuthStore();
 
   if (isLoading) {
@@ -16,6 +18,18 @@ export default function VideoDetailPage() {
       <div className="flex h-[calc(100vh-48px)] items-center justify-center">
         <div>Loading...</div>
       </div>
+    );
+  }
+
+  // 404(없는 영상)는 아래 "찾을 수 없습니다"로, 그 밖의 에러는 다시 시도 화면으로 보여준다.
+  if (isError && error?.response?.status !== 404) {
+    return (
+      <QueryError
+        title="영상을 불러오지 못했어요"
+        error={error}
+        onRetry={refetch}
+        isRetrying={isRefetching}
+      />
     );
   }
 

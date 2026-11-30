@@ -2,6 +2,7 @@ import { useSearchParams } from "react-router-dom";
 import { useEffect } from "react";
 import { useGetAllVideos } from "@hooks/useVideo";
 import useInfiniteScroll from "@hooks/useInfiniteScroll";
+import QueryError from "@components/QueryError";
 import useSortStore from "@store/sortStore";
 import { getCategoryStyle } from "@utils/categoryStyles";
 import Video from "@components/Video";
@@ -14,6 +15,11 @@ export default function VideoPage() {
   const {
     data: videos = [],
     isLoading,
+    isError,
+    error,
+    refetch,
+    isRefetching,
+    isFetchNextPageError,
     hasNextPage,
     isFetchingNextPage,
     fetchNextPage,
@@ -68,7 +74,14 @@ export default function VideoPage() {
           <SortButton type="video" />
         </div>
       </div>
-      {filteredVideos.length === 0 ? (
+      {isError && videos.length === 0 ? (
+        <QueryError
+          title="영상 목록을 불러오지 못했어요"
+          error={error}
+          onRetry={refetch}
+          isRetrying={isRefetching}
+        />
+      ) : filteredVideos.length === 0 ? (
         <div className="flex h-[50vh] items-center justify-center text-gray-500">
           등록된 영상이 없습니다.
         </div>
@@ -98,6 +111,15 @@ export default function VideoPage() {
             );
           })}
         </div>
+      )}
+      {/* 다음 페이지만 실패한 경우: 이미 보인 목록은 두고 아래에 다시 시도 버튼 */}
+      {isFetchNextPageError && (
+        <QueryError
+          compact
+          title="영상을 더 불러오지 못했어요"
+          onRetry={() => fetchNextPage()}
+          isRetrying={isFetchingNextPage}
+        />
       )}
       <div ref={sentinelRef} className="h-1" />
       {isFetchingNextPage && (

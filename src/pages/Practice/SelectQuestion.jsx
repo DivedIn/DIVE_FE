@@ -1,4 +1,5 @@
 import { useGetMyQuestionSets } from "@hooks/useQuestionSet";
+import QueryError from "@components/QueryError";
 import { BsThreeDotsVertical } from "react-icons/bs";
 import { HiPlus } from "react-icons/hi";
 import { useState } from "react";
@@ -12,7 +13,13 @@ import QuestionItem from "@components/MyPageQuestionSet/QuestionItem";
 
 export default function SelectQuestionPage() {
   const navigate = useNavigate();
-  const { data: questionSets } = useGetMyQuestionSets();
+  const {
+    data: questionSets,
+    isError,
+    error,
+    refetch,
+    isRefetching,
+  } = useGetMyQuestionSets();
   const [selectedSetId, setSelectedSetId] = useState(null);
   const [selectedQuestions, setSelectedQuestions] = useState([]);
   const [isAddSetModalOpen, setIsAddSetModalOpen] = useState(false);
@@ -87,6 +94,20 @@ export default function SelectQuestionPage() {
       },
     });
   };
+
+  // 요청이 실패하면 data가 계속 비어 있어서, 아래 스켈레톤이 끝없이 떠 있었다.
+  if (isError && !questionSets) {
+    return (
+      <div className="p-4">
+        <QueryError
+          title="면접 세트를 불러오지 못했어요"
+          error={error}
+          onRetry={refetch}
+          isRetrying={isRefetching}
+        />
+      </div>
+    );
+  }
 
   if (!questionSets) {
     return (

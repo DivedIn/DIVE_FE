@@ -1,11 +1,17 @@
 import { useGetMyVideos } from "@hooks/useVideo";
 import Video from "@components/Video";
 import useInfiniteScroll from "@hooks/useInfiniteScroll";
+import QueryError from "@components/QueryError";
 
 export default function MyVideo() {
   const {
     data: videos,
     isLoading,
+    isError,
+    error,
+    refetch,
+    isRefetching,
+    isFetchNextPageError,
     hasNextPage,
     isFetchingNextPage,
     fetchNextPage,
@@ -33,7 +39,14 @@ export default function MyVideo() {
           <h2 className="font-bold text-2xl">내 면접 영상</h2>
         </div>
       </div>
-      {!videos || videos.length === 0 ? (
+      {isError && !videos?.length ? (
+        <QueryError
+          title="내 영상을 불러오지 못했어요"
+          error={error}
+          onRetry={refetch}
+          isRetrying={isRefetching}
+        />
+      ) : !videos || videos.length === 0 ? (
         <div className="flex h-[50vh] items-center justify-center text-gray-500">
           등록된 영상이 없습니다.
         </div>
@@ -43,6 +56,14 @@ export default function MyVideo() {
             <Video key={video.videoId} {...video} isMyVideo={true} />
           ))}
         </div>
+      )}
+      {isFetchNextPageError && (
+        <QueryError
+          compact
+          title="영상을 더 불러오지 못했어요"
+          onRetry={() => fetchNextPage()}
+          isRetrying={isFetchingNextPage}
+        />
       )}
       <div ref={sentinelRef} className="h-1" />
       {isFetchingNextPage && (

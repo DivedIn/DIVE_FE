@@ -4,11 +4,12 @@ import { LuBell, LuUser } from "react-icons/lu";
 import useAuthStore from "@store/authStore";
 import UserModal from "@components/UserModal";
 import NotificationModal from "@components/NotificationModal";
-import { useNotification } from "@hooks/useNotification";
+import { useNotification, useNotificationStream } from "@hooks/useNotification";
 
 export default function UserNavbar() {
   const [isUserModalOpen, setIsUserModalOpen] = useState(false);
   const [isNotificationModalOpen, setIsNotificationModalOpen] = useState(false);
+  useNotificationStream(); // 서버 알림 연결은 여기서 한 번만 연다
   const { unreadCount } = useNotification();
   const userInfo = useAuthStore((state) => state.userInfo);
   const [avatarError, setAvatarError] = useState(false);
