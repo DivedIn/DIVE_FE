@@ -166,7 +166,8 @@ export default function ResumePage() {
         <div>
           <h2 className="font-bold text-2xl">내 이력서 관리</h2>
           <p className="mt-1 text-sm text-gray-500">
-            등록한 이력서를 바탕으로 맞춤 질문과 피드백을 받을 수 있어요.{" "}
+            이력서를 등록해 두세요. Pro 플랜에서는 이 이력서로 맞춤 질문과
+            피드백을 받을 수 있어요.{" "}
             <Link
               to="/myPage/plan"
               className="font-medium text-indigo-600 hover:underline"

@@ -14,7 +14,7 @@ const PLANS = [
       { text: "답변 AI 피드백", included: true },
       { text: "공개 면접 세트·영상 둘러보기", included: true },
       { text: "내 면접 세트 만들기", included: true },
-      { text: "이력서 등록 및 관리", included: false },
+      { text: "이력서 등록 및 관리", included: true },
       { text: "이력서 기반 맞춤 질문 생성", included: false },
       { text: "이력서를 기억한 면접 세트 피드백", included: false },
     ],
@@ -109,8 +109,8 @@ export default function PlanPage() {
       <div className="mb-10">
         <h2 className="font-bold text-2xl">플랜 업그레이드</h2>
         <p className="mt-2 text-gray-500">
-          Pro 플랜에서는 이력서를 등록하면 이력서 기반 질문을 받아보고, 그
-          내용을 기억한 피드백까지 받을 수 있어요.
+          이력서 등록은 누구나 할 수 있어요. Pro 플랜에서는 등록한 이력서로
+          맞춤 질문을 받아보고, 그 내용을 기억한 피드백까지 받을 수 있어요.
         </p>
       </div>
       <div className="flex flex-col items-center justify-center gap-8 md:flex-row md:items-stretch">

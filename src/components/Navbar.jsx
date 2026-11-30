@@ -90,6 +90,20 @@ export default function Navbar() {
           onClick={() => handleMenuClick(1, "/questionSets")}
           onItemClick={handleQuestionSetItemClick}
         />
+        <Link
+          to="/myPage/resume"
+          className="block rounded-xl py-2 pl-4 font-medium text-lg hover:bg-gray-100"
+          onClick={() => handleLinkClick("/myPage/resume")}
+        >
+          내 이력서 관리
+        </Link>
+        <Link
+          to="/myPage/plan"
+          className="block rounded-xl py-2 pl-4 font-medium text-lg hover:bg-gray-100"
+          onClick={() => handleLinkClick("/myPage/plan")}
+        >
+          플랜 업그레이드
+        </Link>
       </div>
     </nav>
   );
