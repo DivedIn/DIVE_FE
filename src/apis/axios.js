@@ -23,8 +23,21 @@ api.interceptors.request.use(
   },
 );
 
+// 백엔드는 응답을 { success, data, error } 로 감싸서 보낸다.
+// 각 API 함수가 예전처럼 response.data 로 실제 데이터를 바로 쓰도록 여기서 한 번 벗겨낸다.
+const isWrapped = (body) =>
+  body !== null &&
+  typeof body === "object" &&
+  typeof body.success === "boolean" &&
+  "data" in body;
+
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    if (isWrapped(response.data)) {
+      response.data = response.data.data;
+    }
+    return response;
+  },
   async (error) => {
     const originalRequest = error.config;
     if (
