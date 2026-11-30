@@ -1,16 +1,17 @@
 import api from "./axios";
 
+// 백엔드 목록 API는 커서 페이지네이션 응답 { items, nextCursor, hasNext } 를 돌려준다.
+// 화면은 배열을 기대하므로 items만 꺼낸다. (지금은 첫 페이지 20개만 표시)
 export const getAllVideos = async (sortOrder) => {
   const response = await api.get("/video/all", {
     params: { sort: sortOrder },
   });
-  return response.data;
+  return response.data?.items ?? [];
 };
 
 export const getMyVideos = async () => {
   const response = await api.get("/video/myVideos");
-  console.log(response.data);
-  return response.data;
+  return response.data?.items ?? [];
 };
 
 export const getVideoById = async (videoId) => {

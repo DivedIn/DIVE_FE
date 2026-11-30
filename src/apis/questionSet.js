@@ -18,13 +18,12 @@ export const createQuestionSet = async ({
   description,
   open,
 }) => {
-  const response = await api.post("/questionSet/create", null, {
-    params: {
-      title,
-      category,
-      description,
-      open,
-    },
+  // 백엔드는 @RequestBody QuestionSetCreateDTO 로 JSON 본문을 받는다.
+  const response = await api.post("/questionSet/create", {
+    title,
+    category,
+    description,
+    open,
   });
   return response.data;
 };
