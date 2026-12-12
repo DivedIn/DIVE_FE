@@ -153,8 +153,16 @@ function FeedbackList({ block }) {
 }
 
 const VideoFeedback = ({ feedback }) => {
+  // 피드백이 없을 때 아무것도 안 보이면 실패인지 처리 중인지 알 수 없어 안내를 띄운다.
+  // 처리가 끝나면 알림(SSE)을 받아 이 화면을 다시 불러온다.
   if (!feedback || !feedback.contents) {
-    return null;
+    return (
+      <div className="my-6 flex items-center gap-3 rounded-2xl bg-indigo-50/70 px-5 py-4 text-sm text-gray-600">
+        <HiSparkles size={18} className="shrink-0 text-indigo-500" />
+        아직 AI 피드백이 없어요. 방금 녹화한 영상이라면 분석이 끝나는 대로 여기에
+        표시돼요.
+      </div>
+    );
   }
 
   const { sections, summary } = parseFeedback(feedback.contents);

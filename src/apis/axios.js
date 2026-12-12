@@ -38,32 +38,20 @@ api.interceptors.response.use(
     }
     return response;
   },
-  async (error) => {
-    const originalRequest = error.config;
-    if (
-      error.response &&
-      error.response.status === 401 &&
-      !originalRequest._retry
-    ) {
-      originalRequest._retry = true;
-      try {
-        const refreshToken = useAuthStore.getState().getRefreshToken();
-        const response = await axios.post("/api/auth/refresh", {
-          refreshToken: refreshToken,
-        });
-
-        const { accessToken, refreshToken: newRefreshToken } = response.data;
-
-        useAuthStore.getState().login({
-          accessToken,
-          refreshToken: newRefreshToken,
-        });
-
-        originalRequest.headers["Authorization"] = `Bearer ${accessToken}`;
-        return api(originalRequest);
-      } catch (refreshError) {
-        useAuthStore.getState().logout();
-        return Promise.reject(refreshError);
+  (error) => {
+    // 401 = 로그인이 없거나 만료됨(액세스 토큰 유효시간 2시간).
+    // 로그인 정보를 지우고 로그인 화면으로 보낸다.
+    // (예전 코드는 없는 경로(/api/auth/refresh)로 토큰 갱신을 시도했고, 백엔드의 /auth/refresh도
+    //  유효한 액세스 토큰을 요구해서 만료된 뒤에는 갱신할 방법이 없었다.)
+    if (error.response?.status === 401) {
+      const auth = useAuthStore.getState();
+      if (auth.isAuthenticated) {
+        auth.logout();
+        localStorage.removeItem("accessToken");
+        localStorage.removeItem("refreshToken");
+      }
+      if (!window.location.pathname.startsWith("/login")) {
+        window.location.replace("/login");
       }
     }
     return Promise.reject(error);

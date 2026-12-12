@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { EventSourcePolyfill } from "event-source-polyfill";
 import useAuthStore from "@store/authStore";
 import useNotificationStore from "@store/notificationStore";
@@ -50,6 +51,7 @@ const showBrowserNotification = (title, body) => {
 export function useNotificationStream() {
   const accessToken = useAuthStore((state) => state.accessToken);
   const addNotification = useNotificationStore((s) => s.addNotification);
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     if (!accessToken) return;
@@ -86,8 +88,11 @@ export function useNotificationStream() {
     eventSource.addEventListener("video-processed", (event) => {
       try {
         const data = JSON.parse(event.data);
-        if (data?.status !== "COMPLETED" && data?.status !== "NO_RESPONSE")
+        if (!["COMPLETED", "NO_RESPONSE", "ERROR"].includes(data?.status))
           return;
+        // 영상 상세 화면을 열어 둔 채로 처리가 끝나면, 다시 불러와야 피드백이 보인다.
+        queryClient.invalidateQueries({ queryKey: ["video", String(data.videoId)] });
+        queryClient.invalidateQueries({ queryKey: ["videos"] });
         const message = data.message || "비디오 처리 관련 알림입니다.";
         addNotification({
           id: `video-${data.videoId}-${Date.now()}`,
@@ -127,5 +132,5 @@ export function useNotificationStream() {
     };
 
     return () => eventSource.close();
-  }, [accessToken, addNotification]);
+  }, [accessToken, addNotification, queryClient]);
 }
