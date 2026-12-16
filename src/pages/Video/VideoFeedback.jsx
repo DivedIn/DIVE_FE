@@ -73,7 +73,7 @@ function parseFeedback(text) {
       continue;
     }
     if (label) {
-      list = { type: "list", kind: label.kind, items: [] };
+      list = { type: "list", kind: label.kind, items: [], examples: {} };
       if (label.rest) list.items.push(label.rest);
       section.blocks.push(list);
       continue;
@@ -86,9 +86,14 @@ function parseFeedback(text) {
     }
 
     const item = line.match(/^(?:[-*•]|\d+[.)])\s+(.*)$/);
+    const example = (item ? item[1] : line).match(/^이렇게 말해 보세요\s*:?\s*(.*)$/);
+    if (example && list?.items.length) {
+      list.examples[list.items.length - 1] = example[1].replace(/^"|"$/g, "");
+      continue;
+    }
     if (item) {
       if (!list) {
-        list = { type: "list", kind: "plain", items: [] };
+        list = { type: "list", kind: "plain", items: [], examples: {} };
         section.blocks.push(list);
       }
       list.items.push(item[1]);
@@ -102,53 +107,97 @@ function parseFeedback(text) {
   return { sections, summary };
 }
 
+// 섹션 제목으로 목록 아이콘 종류를 정한다.
+function sectionKind(title) {
+  if (!title) return "plain";
+  if (/잘한 점|강점/.test(title)) return "strength";
+  if (/보완|개선/.test(title)) return "improve";
+  if (/수정|틀린/.test(title)) return "wrong";
+  return "plain";
+}
+
 function ItemIcon({ kind }) {
   if (kind === "strength") {
-    return (
-      <FaCheckCircle className="mt-1 shrink-0 text-indigo-500" size={14} />
-    );
+    return <FaCheckCircle className="mt-1 shrink-0 text-indigo-500" size={14} />;
   }
-  if (kind === "improve") {
+  if (kind === "improve" || kind === "wrong") {
+    const color = kind === "improve" ? "bg-amber-400" : "bg-rose-500";
     return (
-      <span className="mt-1 flex h-[14px] w-[14px] shrink-0 items-center justify-center rounded-full bg-amber-400 font-bold text-[10px] text-white">
-        !
+      <span
+        className={`mt-1 flex h-[14px] w-[14px] shrink-0 items-center justify-center rounded-full font-bold text-[10px] text-white ${color}`}
+      >
+        {kind === "improve" ? "!" : "✕"}
       </span>
     );
   }
+  return <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-gray-400" />;
+}
+
+// "틀린 내용: A → 바로잡기: B" 는 두 줄로 나눠 보여 준다.
+function ItemText({ text }) {
+  const m = text.match(/^틀린 내용\s*:\s*(.*?)\s*→\s*바로잡기\s*:\s*(.*)$/);
+  if (!m) return <span>{renderInline(text)}</span>;
   return (
-    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-gray-400" />
+    <span className="space-y-1">
+      <span className="block text-gray-500 line-through decoration-rose-300">
+        {renderInline(m[1])}
+      </span>
+      <span className="block font-medium text-gray-900">{renderInline(m[2])}</span>
+    </span>
   );
 }
 
-function FeedbackList({ block }) {
-  const chip =
-    block.kind === "strength"
-      ? "bg-indigo-50 text-indigo-600"
-      : block.kind === "improve"
-        ? "bg-amber-50 text-amber-700"
-        : null;
+function FeedbackList({ block, kind }) {
+  const k = block.kind !== "plain" ? block.kind : kind;
+  return (
+    <ul className="mt-2 space-y-3 first:mt-0">
+      {block.items.map((item, i) => (
+        <li key={i} className="text-sm leading-relaxed text-gray-700">
+          <div className="flex items-start gap-2">
+            <ItemIcon kind={k} />
+            <ItemText text={item} />
+          </div>
+          {block.examples?.[i] && (
+            <p className="mt-2 ml-6 rounded-lg bg-indigo-50 px-3 py-2 text-[13px] text-indigo-900">
+              <span className="mr-1 font-bold text-indigo-600">이렇게 말해 보세요</span>
+              {renderInline(block.examples[i])}
+            </p>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Section({ section }) {
+  const kind = sectionKind(section.title);
+  const isOneLine = section.title && /한 줄 평가/.test(section.title);
+  const isModel = section.title && /모범 답변/.test(section.title);
 
   return (
-    <div className="mt-4 first:mt-0">
-      {chip && (
-        <span
-          className={`mb-2 inline-block rounded-full px-2.5 py-0.5 font-bold text-xs ${chip}`}
-        >
-          {LABELS[block.kind].title}
-        </span>
+    <section className="py-5 first:pt-0 last:pb-0">
+      {section.title && (
+        <h4 className="mb-3 font-bold text-[15px] text-gray-900">{section.title}</h4>
       )}
-      <ul className="space-y-2">
-        {block.items.map((item, i) => (
-          <li
-            key={i}
-            className="flex items-start gap-2 text-sm leading-relaxed text-gray-700"
+      {section.blocks.map((block, j) =>
+        block.type === "list" ? (
+          <FeedbackList key={j} block={block} kind={kind} />
+        ) : (
+          <p
+            key={j}
+            className={
+              isOneLine
+                ? "mt-2 font-medium text-base leading-relaxed text-gray-900 first:mt-0"
+                : isModel
+                  ? "mt-2 rounded-xl bg-gray-50 px-4 py-3 text-sm leading-7 text-gray-700 first:mt-0"
+                  : "mt-2 text-sm leading-relaxed text-gray-700 first:mt-0"
+            }
           >
-            <ItemIcon kind={block.kind} />
-            <span>{renderInline(item)}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
+            {renderInline(block.text)}
+          </p>
+        ),
+      )}
+    </section>
   );
 }
 
@@ -168,54 +217,25 @@ const VideoFeedback = ({ feedback }) => {
   const { sections, summary } = parseFeedback(feedback.contents);
 
   return (
-    <div className="my-6 rounded-3xl bg-gradient-to-br from-indigo-50 via-white to-blue-50 p-6 shadow-lg ring-1 ring-indigo-100">
+    <div className="my-6 rounded-3xl bg-white p-6 shadow-lg ring-1 ring-indigo-100">
       <div className="mb-5 flex items-center gap-3">
         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-blue-500 text-white shadow-md">
           <HiSparkles size={18} />
         </span>
         <div>
           <h3 className="font-bold text-lg text-gray-900">AI 피드백</h3>
-          <p className="text-xs text-gray-500">
-            답변 내용과 전달력을 분석했어요
-          </p>
+          <p className="text-xs text-gray-500">답변 내용과 전달력을 분석했어요</p>
         </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="divide-y divide-gray-100">
         {sections.map((section, i) => (
-          <div
-            key={i}
-            className="rounded-2xl bg-white/90 p-5 shadow-sm ring-1 ring-gray-100"
-          >
-            {section.title && (
-              <h4 className="mb-3 font-bold text-base text-gray-900">
-                {section.title}
-              </h4>
-            )}
-            {section.blocks.map((block, j) =>
-              block.type === "list" ? (
-                <FeedbackList key={j} block={block} />
-              ) : (
-                <p
-                  key={j}
-                  className="mt-2 text-sm leading-relaxed text-gray-700 first:mt-0"
-                >
-                  {renderInline(block.text)}
-                </p>
-              ),
-            )}
-          </div>
+          <Section key={i} section={section} />
         ))}
+        {summary && (
+          <Section section={{ title: "종합 평가", blocks: [{ type: "text", text: summary }] }} />
+        )}
       </div>
-
-      {summary && (
-        <div className="mt-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-500 px-5 py-4 text-white shadow-md">
-          <p className="mb-1 font-bold text-xs text-indigo-100">종합 평가</p>
-          <p className="font-medium text-sm leading-relaxed">
-            {renderInline(summary)}
-          </p>
-        </div>
-      )}
     </div>
   );
 };
